@@ -1,3 +1,4 @@
+import {applyNearfieldRefinement,clipLegacyRampPavers} from '../nearfield-refinement.js?v=20261104-nf9';
 import * as THREE from 'three';
 import {createWalkingPhysics} from './physics.js?v=20261022-r7';
 import {applySurfaceFinish} from '../surface-finish.js';
@@ -63,7 +64,7 @@ async function load(which){
   // download alongside the building instead of after it.
   visualContext=createContextLayer(THREE,scene,{loadAsync:path=>loader.loadAsync('../'+path.replace(/^\.\//,''))},new THREE.Object3D(),{
    fetcher:path=>fetch('../'+path.replace(/^\.\//,'')),
-   prepareNearfield:async(object,manifest)=>{if(manifest.surfaceMaterials?.length)await applySurfaceFinish(object,THREE,manifest.surfaceMaterials);applyFurnitureRefinement(object,THREE);await applyMaterialDetail(object,THREE,{kind:'context'});finishModel(object);object.updateMatrixWorld(true);orientOpenSurfacesUp(object);batchStatic(object);
+   prepareNearfield:async(object,manifest)=>{await applyNearfieldRefinement(object,THREE);if(manifest.surfaceMaterials?.length)await applySurfaceFinish(object,THREE,manifest.surfaceMaterials);applyFurnitureRefinement(object,THREE);await applyMaterialDetail(object,THREE,{kind:'context'});finishModel(object);object.updateMatrixWorld(true);orientOpenSurfacesUp(object);batchStatic(object);
     object.traverse(o=>{if(o.isMesh&&o.name.startsWith('Presentation_batch_')&&isFoliageMaterial(o.material))skipTransmissionPass(o,()=>renderer.getRenderTarget()===visual.target);});},
    onChange:status=>{visualRevision++;if(siteContext)siteContext.visible=mode==='ground'&&!status.ready;renderer.shadowMap.needsUpdate=true;}
   });
@@ -73,7 +74,7 @@ async function load(which){
   if(e.total)setLoadText(e.loaded>e.total?'טוענים את המודל ומכינים לתצוגה…':'טוענים את המודל · '+Math.round(100*e.loaded/e.total)+'%');
  });
  setLoadText('מכינים את חומרי המבנה…');
- if(which==='ground')await applySurfaceFinish(gltf.scene,THREE);
+ if(which==='ground'){await clipLegacyRampPavers(gltf.scene,THREE);await applySurfaceFinish(gltf.scene,THREE);}
  applyFurnitureRefinement(gltf.scene,THREE);
  await applyMaterialDetail(gltf.scene,THREE,{kind:which==='ground'?'building':'interior'});
  finishModel(gltf.scene);

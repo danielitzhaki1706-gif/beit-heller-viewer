@@ -148,5 +148,21 @@
     "manualSourceAnchorUncertaintyM": 0.6,
     "notSurveyed": true
   },
-  "backgroundApron": true
+  "backgroundApron": true,
+  "nearfieldRefinement": {
+    "version": "20261104-nf9",
+    "source": "SITE-016 rev36 / 06-546-60 A2 A5 B16",
+    "maxDistanceMetres": 10,
+    "geometry": "nearfield-refinement.bin",
+    "data": "nearfield-refinement.json",
+    "sourceGLBUnchanged": true,
+    "review": "./nearfield-review.html",
+    "elements": [
+      "A2 private 30x30cm grey paving",
+      "A5 municipal 10x20cm grey paving",
+      "two B16 raised tree wells; one missing planned tree",
+      "169 source bed shrubs refined",
+      "42 legacy proposed pavers trimmed from ramp"
+    ]
+  }
 }
