@@ -280,9 +280,24 @@ function showArchitecturalScene(preset,immediate=false){
 }
 document.addEventListener('keydown',event=>{if(event.key!=='Escape'||document.querySelector('dialog[open]'))return;stopTour();motion?.stopOrbit();experience?.setPlaying(false);experience?.setPanel(false);});
 const initialQuery=new URLSearchParams(location.search),initialFloor=floors.findIndex(f=>f.id===initialQuery.get('floor'));
+// Resolve only known catalog entries. No arbitrary URL from the address is fetched.
 if(initialFloor>=0)state.floor=initialFloor;
-if(initialQuery.get('view')==='stack'&&/^B0[1-4]$/.test(floors[state.floor].id))state.floorPresentation='stack';
-await setTab(initialQuery.get('tab')==='floors'?'floors':'building');
+const requestedTab=initialQuery.get('tab');
+const initialTab=['building','floors','tour','gallery','walk'].includes(requestedTab)?requestedTab:initialFloor>=0?'floors':'building';
+const initialRegion=selectedRegion().floor.regions.find(r=>r.id===initialQuery.get('area'));
+if(initialTab==='floors'&&initialRegion)state.area=initialRegion.id;
+if(initialTab==='floors'&&initialQuery.get('view')==='stack'&&/^B0[1-4]$/.test(floors[state.floor].id)){state.area='overview';state.floorPresentation='stack';}
+const requestedModel=initialQuery.get('model'),entry=Object.hasOwn(config,requestedModel)?config[requestedModel]:null;
+const cameraText=initialQuery.get('camera'),cameraNumber=/^\d+$/.test(cameraText||'')?Number(cameraText):0;
+if(initialTab==='building'&&entry?.model&&Array.isArray(entry.views)&&entry.views.length){
+ setPanels('building');await showModel(requestedModel,Number.isSafeInteger(cameraNumber)&&entry.views[cameraNumber]?cameraNumber:0);
+}else{
+ await setTab(initialTab);
+ if(initialTab==='building'){
+  const preset=SCENES.find(s=>s.id===initialQuery.get('scene'));if(preset)showArchitecturalScene(preset,true);
+ }
+ if(initialTab==='tour'&&/^[1-5]$/.test(initialQuery.get('step')||'')){const index=Number(initialQuery.get('step'))-1;if(index!==state.tour){state.tour=index;await showTour();}}
+}
 const nearViews={front:{position:[45,13,-18],target:[31,0,-3],label:'הרחבה והעצים'},rear:{position:[50,15,46],target:[29,3,29],label:'המדרכה ההיקפית'},ramp:{position:[-10,15,-12],target:[9,-.5,-1],label:'הירידה לחניון'}};
 const nearView=nearViews[initialQuery.get('near')];
 if(nearView&&state.tab==='building'){
